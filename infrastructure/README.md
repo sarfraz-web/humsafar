@@ -6,7 +6,7 @@
 curl -fsS http://127.0.0.1:3000/api/health
 curl -fsS http://127.0.0.1:8000/api/v1/health/live
 curl -fsS http://127.0.0.1:8000/api/v1/health/ready
-docker compose exec postgres psql -U chalsaath -d chalsaath -c 'SELECT PostGIS_Lib_Version();'
+docker compose exec postgres psql -U humsafar -d humsafar -c 'SELECT PostGIS_Lib_Version();'
 docker compose logs migrate api web
 docker compose down
 ```

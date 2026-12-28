@@ -1,18 +1,15 @@
+import { Copy } from "@/components/language";
 import {
   BadgeCheck,
   CarFront,
   ChevronRight,
   CircleCheck,
   Compass,
-  Landmark,
   Leaf,
   MapPin,
-  MountainSnow,
   Plus,
-  Route,
   Search,
   ShieldCheck,
-  Sun,
   Users,
   Wallet,
 } from "lucide-react";
@@ -28,14 +25,42 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
-import { cities, popularRoutes } from "@/lib/demo-rides";
-import { formatPrice, searchHref, todayInIndia } from "@/lib/search";
-
-const routeStyles = {
-  hills: { icon: MountainSnow, classes: "bg-green-100 text-green-800" },
-  sun: { icon: Sun, classes: "bg-amber-100 text-amber-800" },
-  landmark: { icon: Landmark, classes: "bg-rose-100 text-rose-800" },
+import { readApi } from "@/lib/server-api";
+import type { City, CityOption } from "@/lib/api-types";
+type RouteCard = {
+  origin: City;
+  destination: City;
+  departure_date: string;
+  seats: number;
+  price_minor: number;
 };
+import {
+  formatDate,
+  formatPrice,
+  searchHref,
+  todayInIndia,
+} from "@/lib/search";
+
+const suggestions = [
+  {
+    title: "Find a ride",
+    href: "/search",
+    image: "car",
+    text: "Compare routes and seat prices.",
+  },
+  {
+    title: "Publish a ride",
+    href: "/dashboard/driver#publish",
+    image: "wheel",
+    text: "Share your drive and split costs.",
+  },
+  {
+    title: "My trips",
+    href: "/dashboard/passenger",
+    image: "calendar",
+    text: "See bookings and trip details.",
+  },
+];
 
 const tripSteps = [
   {
@@ -84,20 +109,20 @@ const questions = [
     "Drivers offer spare seats on journeys they’re already making between cities. Passengers share the journey and contribute to the travel cost.",
   ],
   [
-    "Can I use ChalSaath for a ride within my city?",
-    "ChalSaath is designed for journeys between cities. The demo includes select routes in Maharashtra, Karnataka, Delhi and Rajasthan.",
+    "Can I use HumSafar for a ride within my city?",
+    "Search Indian cities to find intercity rides published by drivers.",
   ],
   [
     "How are seat fares shown?",
-    "Fares are displayed in rupees per passenger. You can compare the fare alongside the departure time and pickup point. All fares in this preview are examples.",
+    "Fares are displayed in rupees per passenger. You can compare the fare alongside the departure time and pickup point. Route cards show the lowest available fare for the displayed date.",
   ],
   [
     "How do I offer seats on my drive?",
-    "Open Publish a ride to preview the driver dashboard and see what details you’ll need. Publishing live rides and taking bookings are future features.",
+    "Open Publish a ride, sign in, complete driver verification and add your itinerary, vehicle and fare.",
   ],
   [
-    "Can I book a seat from this preview?",
-    "The search, ride details and dashboards use sample trips and profiles. You can explore the full interface using demo information.",
+    "How do I book a seat?",
+    "Choose a ride, reserve your seats and confirm from the passenger dashboard before the hold expires.",
   ],
 ];
 
@@ -114,12 +139,12 @@ function SectionTitle({
     <div>
       <h2
         id={id}
-        className="font-display text-3xl font-extrabold tracking-[-0.055em] sm:text-[2.4rem]"
+        className="font-display text-3xl font-bold tracking-[-0.04em] sm:text-[2.4rem]"
       >
-        {title}
+        <Copy text={title} />
       </h2>
       <p className="mt-2 max-w-xl leading-relaxed text-muted-foreground">
-        {subtitle}
+        <Copy text={subtitle} />
       </p>
     </div>
   );
@@ -127,121 +152,178 @@ function SectionTitle({
 
 export default async function Home() {
   await connection();
+  const [inventory, catalog] = await Promise.all([
+    readApi<{ items: RouteCard[] }>("routes").catch(() => null),
+    readApi<{ items: CityOption[] }>("cities"),
+  ]);
   return (
     <>
       <section
         aria-labelledby="home-title"
-        className="mx-auto max-w-7xl px-4 pt-5 sm:px-8 sm:pt-7"
+        className="mx-auto grid max-w-[1216px] items-center gap-8 px-5 pt-9 sm:px-8 lg:grid-cols-[.95fr_1.05fr] lg:gap-14 lg:pt-16"
       >
-        <div className="relative isolate min-h-[25rem] overflow-hidden rounded-[1.75rem] bg-foreground sm:min-h-[28rem] lg:min-h-[29rem]">
+        <div className="min-w-0">
+          <h1
+            id="home-title"
+            className="text-[clamp(2.1rem,4.1vw,3.25rem)] leading-[1.09] font-bold tracking-[-.045em]"
+          >
+            <Copy text="Ride between cities" />
+          </h1>
+          <SearchForm
+            cities={catalog.items}
+            today={todayInIndia()}
+            className="hs-hero-search mt-8 max-w-[26rem]"
+          />
+        </div>
+        <div className="relative aspect-[16/9] overflow-hidden rounded-xl lg:aspect-[1.17]">
           <Image
             src="/images/western-ghats-carpool.webp"
             alt=""
             fill
             preload
-            sizes="(max-width: 640px) 100vw, (max-width: 1280px) 95vw, 1216px"
-            className="object-cover object-[66%_center] sm:object-[center_47%]"
+            sizes="(max-width: 1023px) 94vw, 580px"
+            className="object-cover object-right"
           />
-          <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-[#052718]/95 via-[#052718]/70 to-[#052718]/15 sm:from-[#052718]/90 sm:via-[#052718]/45 sm:to-transparent" />
-          <div className="relative z-10 max-w-[41rem] px-6 pt-15 pb-14 text-white sm:px-12 sm:pt-19 lg:px-15 lg:pt-20">
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-[#052718]/60 px-3 py-1.5 text-sm font-semibold text-green-100">
-              <Route className="size-4 text-green-300" aria-hidden="true" />{" "}
-              Intercity carpooling
-            </p>
-            <h1
-              id="home-title"
-              className="mt-4 text-[clamp(2.8rem,7vw,5.15rem)] leading-[0.99] font-extrabold tracking-[-0.075em]"
-            >
-              Safar bhi,
-              <br />
-              <span className="text-green-300">saath bhi.</span>
-            </h1>
-            <p className="mt-5 max-w-[23rem] text-base leading-relaxed text-green-50 sm:text-lg">
-              Find a seat or share one on intercity trips across India.
-            </p>
-          </div>
         </div>
-        <SearchForm
-          today={todayInIndia()}
-          className="relative z-20 mx-2 -mt-11 sm:mx-7 lg:mx-11"
-        />
       </section>
-
       <section
-        id="popular-routes"
-        aria-labelledby="routes-title"
-        className="mx-auto max-w-7xl px-4 pt-12 pb-15 sm:px-8 sm:pt-15 sm:pb-18"
+        aria-labelledby="suggestions-title"
+        className="mx-auto max-w-[1216px] px-5 pt-12 sm:px-8 lg:pt-20"
       >
-        <Reveal>
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-            <SectionTitle
-              id="routes-title"
-              title="Popular routes"
-              subtitle="Explore intercity routes and sample fares."
-            />
+        <h2
+          id="suggestions-title"
+          className="mb-6 text-3xl font-bold tracking-[-.04em] sm:text-4xl"
+        >
+          <Copy text="Suggestions" />
+        </h2>
+        <div className="grid gap-4 md:grid-cols-3">
+          {suggestions.map(({ title, href, image, text }) => (
             <Link
-              href="/search"
-              className="rounded-sm px-1 py-2 text-sm font-bold text-primary-strong hover:underline"
+              key={title}
+              href={href}
+              className="group flex items-center justify-between gap-2 rounded-xl bg-muted p-4 transition-colors hover:bg-border"
             >
-              Browse rides
+              <div className="flex h-full flex-col items-start">
+                <h3 className="font-semibold tracking-normal">
+                  <Copy text={title} />
+                </h3>
+                <p className="mt-2 mb-4 text-[.8125rem] leading-5">
+                  <Copy text={text} />
+                </p>
+                <span className="mt-auto rounded-full bg-card px-3 py-2 text-sm font-medium">
+                  <Copy text="Details" />
+                </span>
+              </div>
+              <Image
+                alt=""
+                width={108}
+                height={108}
+                src={`/images/${image}.svg`}
+                className="w-[32%] max-w-28 shrink-0 motion-safe:transition-transform motion-safe:group-hover:scale-105"
+              />
             </Link>
-          </div>
-          <div className="grid gap-3 md:grid-cols-3 md:gap-4">
-            {popularRoutes.map((item) => {
-              const { icon: Icon, classes } = routeStyles[item.landscape];
-              const origin = cities.find(
-                (city) => city.id === item.origin,
-              )?.name;
-              const destination = cities.find(
-                (city) => city.id === item.destination,
-              )?.name;
-              return (
-                <Link
-                  key={item.origin}
-                  href={searchHref({
-                    origin_city_id: item.origin,
-                    destination_city_id: item.destination,
-                  })}
-                  className="group flex min-w-0 flex-wrap items-center gap-3 rounded-2xl border border-border bg-white p-4 transition-all hover:border-primary/70 hover:shadow-sm xl:p-5"
-                >
-                  <span
-                    className={`grid size-11 shrink-0 place-items-center rounded-xl ${classes}`}
-                  >
-                    <Icon className="size-[1.15rem]" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 flex-1 basis-30">
-                    <h3 className="flex flex-wrap items-center gap-x-1 text-base font-extrabold">
-                      {origin}
-                      <span className="sr-only"> to </span>
-                      <ChevronRight
-                        className="size-3.5 shrink-0 text-primary-strong"
-                        aria-hidden="true"
-                      />
-                      {destination}
-                    </h3>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      Approx. {item.distance}
-                    </p>
-                  </div>
-                  <span className="whitespace-nowrap text-sm text-muted-foreground">
-                    from{" "}
-                    <strong className="text-[1.04rem] text-primary-strong">
-                      {formatPrice(item.price)}
-                    </strong>
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        </Reveal>
+          ))}
+        </div>
       </section>
-
+      {inventory && !inventory.items.length ? (
+        <section
+          id="popular-routes"
+          className="mx-auto flex max-w-[1216px] flex-wrap items-center justify-between gap-3 px-5 pt-14 sm:px-8"
+        >
+          <div>
+            <h2 className="text-2xl font-bold">
+              <Copy text="Upcoming routes" />
+            </h2>
+            <p className="mt-2 text-muted-foreground">
+              <Copy text="No seats available yet." />
+            </p>
+          </div>
+          <Button asChild variant="outline">
+            <Link href="/dashboard/driver#publish">
+              <Copy text="Offer a ride" />
+            </Link>
+          </Button>
+        </section>
+      ) : (
+        <section
+          id="popular-routes"
+          aria-labelledby="routes-title"
+          className="mx-auto max-w-[1216px] px-5 pt-12 pb-15 sm:px-8 sm:pt-15 sm:pb-18"
+        >
+          <Reveal>
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+              <SectionTitle
+                id="routes-title"
+                title="Upcoming routes"
+                subtitle="Available seats and fares for the dates shown."
+              />
+              <Link
+                href="/search"
+                className="rounded-sm px-1 py-2 text-sm font-bold text-primary-strong hover:underline"
+              >
+                <Copy text={"Browse rides"} />
+              </Link>
+            </div>
+            <div className="grid gap-3 md:grid-cols-3 md:gap-4">
+              {!inventory ? (
+                <p role="alert">
+                  <Copy text={"Routes are temporarily unavailable."} />{" "}
+                  <Link className="underline" href="/search">
+                    <Copy text={"Browse rides"} />
+                  </Link>
+                </p>
+              ) : null}
+              {inventory?.items.map((item) => {
+                const origin = item.origin.name,
+                  destination = item.destination.name;
+                return (
+                  <Link
+                    key={item.origin.id + item.destination.id}
+                    href={searchHref({
+                      origin_city_id: item.origin.id,
+                      departure_date: item.departure_date,
+                      destination_city_id: item.destination.id,
+                    })}
+                    className="group flex min-w-0 flex-wrap items-center gap-3 rounded-xl bg-muted p-4 transition-all hover:border-primary/70 hover:shadow-sm xl:p-5"
+                  >
+                    <div className="min-w-0 flex-1 basis-30">
+                      <h3 className="flex flex-wrap items-center gap-x-1 text-base font-extrabold">
+                        {origin}
+                        <span className="sr-only">
+                          {" "}
+                          <Copy text={"to"} />{" "}
+                        </span>
+                        <ChevronRight
+                          className="size-3.5 shrink-0 text-primary-strong"
+                          aria-hidden="true"
+                        />
+                        {destination}
+                      </h3>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {formatDate(item.departure_date + "T00:00:00+05:30")}{" "}
+                        &middot; {item.seats}{" "}
+                        <Copy text={item.seats === 1 ? "seat" : "seats"} />
+                      </p>
+                    </div>
+                    <span className="whitespace-nowrap text-sm text-muted-foreground">
+                      <Copy text={"from"} />{" "}
+                      <strong className="text-[1.04rem] text-primary-strong">
+                        {formatPrice(item.price_minor)}
+                      </strong>
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </Reveal>
+        </section>
+      )}
       <section
         id="how-it-works"
         aria-labelledby="how-title"
-        className="border-y border-border bg-white"
+        className="bg-card"
       >
-        <Reveal className="mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-21">
+        <Reveal className="mx-auto max-w-[1216px] px-5 py-16 sm:px-8 sm:py-21">
           <SectionTitle
             id="how-title"
             title="How it works"
@@ -254,9 +336,11 @@ export default async function Home() {
                   className="mb-4 size-6 text-primary-strong"
                   aria-hidden="true"
                 />
-                <h3 className="text-xl font-extrabold">{title}</h3>
+                <h3 className="text-xl font-extrabold">
+                  <Copy text={title} />
+                </h3>
                 <p className="mt-2 max-w-xs leading-relaxed text-muted-foreground">
-                  {description}
+                  <Copy text={description} />
                 </p>
               </article>
             ))}
@@ -267,22 +351,25 @@ export default async function Home() {
       <section
         id="safety"
         aria-labelledby="safety-title"
-        className="mx-auto max-w-7xl px-4 py-15 sm:px-8 sm:py-22"
+        className="mx-auto max-w-[1216px] px-5 py-15 sm:px-8 sm:py-22"
       >
-        <Reveal className="grid gap-8 rounded-[1.75rem] bg-foreground p-6 text-white sm:p-10 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-13 lg:p-13">
+        <Reveal className="grid gap-8 rounded-xl bg-foreground p-6 text-white sm:p-10 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-13 lg:p-13">
           <div>
             <div className="mb-5 grid size-12 place-items-center rounded-2xl bg-green-300/14 text-green-200">
               <ShieldCheck className="size-6" aria-hidden="true" />
             </div>
             <h2
               id="safety-title"
-              className="text-3xl font-extrabold tracking-[-0.055em] sm:text-[2.4rem]"
+              className="text-3xl font-bold tracking-[-0.04em] sm:text-[2.4rem]"
             >
-              Know your ride before you go.
+              <Copy text={"Know your ride before you go."} />
             </h2>
             <p className="mt-3 max-w-md leading-relaxed text-green-50/85">
-              Review the driver profile, vehicle and pickup point before making
-              travel plans.
+              <Copy
+                text={
+                  "Review the driver profile, vehicle and pickup point before making travel plans."
+                }
+              />
             </p>
           </div>
           <ul className="divide-y divide-green-100/20">
@@ -290,7 +377,7 @@ export default async function Home() {
               {
                 icon: BadgeCheck,
                 title: "Driver identity status",
-                text: "See how an identity check would appear on a driver profile.",
+                text: "Look for the verification badge beside the driver's name.",
               },
               {
                 icon: MapPin,
@@ -309,9 +396,11 @@ export default async function Home() {
                   aria-hidden="true"
                 />
                 <div>
-                  <h3 className="font-display font-extrabold">{title}</h3>
+                  <h3 className="font-display font-extrabold">
+                    <Copy text={title} />
+                  </h3>
                   <p className="mt-1 text-sm leading-relaxed text-green-50/85">
-                    {text}
+                    <Copy text={text} />
                   </p>
                 </div>
               </li>
@@ -322,7 +411,7 @@ export default async function Home() {
 
       <section
         aria-labelledby="benefits-title"
-        className="mx-auto max-w-7xl px-4 pb-16 sm:px-8 sm:pb-21"
+        className="mx-auto max-w-[1216px] px-5 pb-16 sm:px-8 sm:pb-21"
       >
         <Reveal>
           <SectionTitle
@@ -332,17 +421,16 @@ export default async function Home() {
           />
           <div className="mt-7 grid gap-4 sm:grid-cols-3">
             {benefits.map(({ icon: Icon, title, description }) => (
-              <article
-                key={title}
-                className="rounded-2xl border border-border bg-white p-5 sm:p-6"
-              >
+              <article key={title} className="rounded-xl bg-muted p-5 sm:p-6">
                 <Icon
                   className="mb-4 size-6 text-primary-strong"
                   aria-hidden="true"
                 />
-                <h3 className="text-lg font-extrabold">{title}</h3>
+                <h3 className="text-lg font-extrabold">
+                  <Copy text={title} />
+                </h3>
                 <p className="mt-2 leading-relaxed text-muted-foreground">
-                  {description}
+                  <Copy text={description} />
                 </p>
               </article>
             ))}
@@ -350,11 +438,7 @@ export default async function Home() {
         </Reveal>
       </section>
 
-      <section
-        id="faq"
-        aria-labelledby="faq-title"
-        className="border-y border-border bg-white"
-      >
+      <section id="faq" aria-labelledby="faq-title" className="bg-card">
         <Reveal className="mx-auto grid max-w-7xl gap-5 px-4 py-14 sm:px-8 sm:py-18 lg:grid-cols-[1fr_1.45fr] lg:gap-10">
           <SectionTitle
             id="faq-title"
@@ -368,8 +452,12 @@ export default async function Home() {
           >
             {questions.map(([question, answer], index) => (
               <AccordionItem key={question} value={`question-${index}`}>
-                <AccordionTrigger>{question}</AccordionTrigger>
-                <AccordionContent>{answer}</AccordionContent>
+                <AccordionTrigger>
+                  <Copy text={question} />
+                </AccordionTrigger>
+                <AccordionContent>
+                  <Copy text={answer} />
+                </AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>
@@ -385,16 +473,16 @@ export default async function Home() {
             id="publish-title"
             className="text-2xl font-extrabold tracking-tight sm:text-3xl"
           >
-            Driving somewhere?
+            <Copy text={"Driving somewhere?"} />
           </h2>
           <p className="mt-2 text-muted-foreground">
-            See how to offer your spare seats on ChalSaath.
+            <Copy text={"See how to offer your spare seats on HumSafar."} />
           </p>
         </div>
         <Button asChild size="lg">
           <Link href="/dashboard/driver#publish">
             <Plus className="size-4" aria-hidden="true" />
-            Publish a ride
+            <Copy text={"Publish a ride"} />
           </Link>
         </Button>
       </section>

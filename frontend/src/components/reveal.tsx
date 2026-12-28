@@ -16,9 +16,11 @@ export function Reveal({
     <motion.div
       className={className}
       initial={false}
-      whileInView={reduceMotion ? undefined : { y: [7, 0] }}
+      whileInView={
+        reduceMotion ? undefined : { y: [14, 0], opacity: [0.55, 1] }
+      }
       viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.38, ease: "easeOut" }}
+      transition={{ duration: 0.48, ease: "easeOut" }}
     >
       {children}
     </motion.div>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en-IN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>HumSafar offline</title>
+  <style>
+    body {
+      font: 17px/1.5 system-ui;
+      margin: 10vh auto;
+      padding: 20px;
+      max-width: 35rem;
+      background: #effbf3;
+      color: #052e16;
+    }
+    button,
+    a,
+    pre {
+      display: block;
+      color: inherit;
+      font: inherit;
+      margin: 1rem 0;
+      padding: 1rem;
+      background: white;
+      white-space: pre-wrap;
+      border: 1px solid #a0cbb2;
+      border-radius: 1rem;
+    }
+  </style>
+  <h1>HumSafar offline</h1>
+  <p>Saved itinerary only. Reconnect to check changes and booking status.</p>
+  <pre id="trip">No offline trip saved.</pre>
+  <button id="clear">Remove saved trip</button
+  ><a href="/dashboard/passenger">Reconnect</a>
+  <script>
+    const key = "hs.itinerary";
+    const view = document.getElementById("trip"),
+      clear = document.getElementById("clear");
+    const translations = {
+      hi: [
+        "HumSafar ऑफ़लाइन",
+        "केवल सहेजी गई यात्रा दिख रही है। बदलाव और बुकिंग की स्थिति देखने के लिए फिर से जुड़ें।",
+        "कोई यात्रा सहेजी नहीं गई।",
+        "सहेजी गई यात्रा हटाएँ",
+        "फिर से जुड़ें",
+      ],
+      mr: [
+        "HumSafar ऑफलाइन",
+        "केवळ जतन केलेला प्रवास दिसत आहे. बदल आणि आरक्षणाची स्थिती पाहण्यासाठी पुन्हा जोडा.",
+        "कोणताही प्रवास जतन केलेला नाही.",
+        "जतन केलेला प्रवास हटवा",
+        "पुन्हा जोडा",
+      ],
+    };
+    try {
+      const lang = localStorage.getItem("hs.language");
+      if (lang === "hi" || lang === "mr") {
+        document.documentElement.lang = lang;
+        document.title = translations[lang][0];
+        ["h1", "p", "#trip", "#clear", "a"].forEach(
+          (key, i) =>
+            (document.querySelector(key).textContent = translations[lang][i]),
+        );
+      }
+    } catch {}
+    const empty = view.textContent;
+    function reset() {
+      localStorage.removeItem(key);
+      view.textContent = empty;
+      clear.hidden = true;
+      clear.style.display = "none";
+    }
+    try {
+      const item = JSON.parse(localStorage.getItem(key));
+      if (item && item.expires > Date.now()) view.textContent = item.text;
+      else reset();
+    } catch {
+      clear.style.display = "none";
+    }
+    clear.onclick = reset;
+  </script>
+</html>

@@ -4,18 +4,18 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50",
+  "hs-button inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "bg-primary-strong text-primary-foreground hover:bg-green-800",
+        default: "bg-primary-strong text-primary-foreground hover:opacity-80",
         outline: "border border-border bg-white text-foreground hover:bg-muted",
         ghost: "text-foreground hover:bg-muted",
-        light: "bg-white text-foreground hover:bg-green-50",
+        light: "bg-white text-foreground hover:bg-muted",
       },
       size: {
         default: "h-11 px-4 text-sm",
-        lg: "h-12 px-5 text-sm",
+        lg: "h-12 px-6 text-base",
         icon: "size-11",
       },
     },

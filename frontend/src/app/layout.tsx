@@ -6,8 +6,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "ChalSaath • Intercity carpooling",
-    template: "%s | ChalSaath",
+    default: "HumSafar • Intercity carpooling",
+    template: "%s | HumSafar",
   },
   description:
     "Discover a better way to travel between Indian cities. Safar bhi, saath bhi.",

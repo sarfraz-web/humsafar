@@ -1,4 +1,6 @@
+import sqlite3
 from dataclasses import dataclass
+from datetime import datetime
 
 from redis import Redis
 from redis.exceptions import RedisError
@@ -22,6 +24,29 @@ class ServiceDependencies:
             else None
         )
         database_url = settings.database_dsn()
+        if database_url and database_url.get_backend_name() == "sqlite":
+            if settings.app_environment == "production":
+                raise ValueError("SQLite is restricted to development.")
+            from sqlalchemy import event
+
+            sqlite3.register_adapter(datetime, lambda value: value.isoformat())
+            sqlite3.register_converter("TIMESTAMPTZ", lambda b: datetime.fromisoformat(b.decode()))
+
+            database = create_engine(
+                database_url,
+                hide_parameters=True,
+                connect_args={
+                    "check_same_thread": False,
+                    "detect_types": sqlite3.PARSE_DECLTYPES,
+                    "timeout": 8,
+                },
+            )
+
+            @event.listens_for(database, "connect")
+            def enable_integrity(connection, _):
+                connection.execute("PRAGMA foreign_keys=ON")
+
+            return cls(database, None)
         database = (
             create_engine(
                 database_url,

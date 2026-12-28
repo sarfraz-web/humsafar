@@ -1,0 +1,31 @@
+plugins { id 'com.android.application' }
+
+def site = providers.gradleProperty("humsafarOrigin").getOrElse("")
+if (site && !(site ==~ /https:\/\/[a-z0-9.-]+/)) {
+    throw new GradleException("Set humsafarOrigin to an HTTPS origin without a trailing slash")
+}
+
+android {
+    namespace 'in.humsafar.carpool'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'in.humsafar.carpool'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+    }
+    buildFeatures { buildConfig true }
+    buildTypes {
+        debug {
+            applicationIdSuffix '.dev'
+            buildConfigField 'String', 'ORIGIN', '"http://127.0.0.1:3000"'
+        }
+        release {
+            buildConfigField 'String', 'ORIGIN', '"' + site + '"'
+        }
+    }
+}
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
+    doFirst { if (!site) throw new GradleException("Missing -PhumsafarOrigin=https://your-host") }
+}

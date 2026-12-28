@@ -38,7 +38,18 @@ export function parseSearch(
   const date = get("departure_date");
   const passengers = get("passengers");
   const sort = get("sort");
+  const via = get("via_city_id");
+  const hour = get("after_hour");
+  const price = get("max_price");
   const invalid =
+    Boolean(
+      via && (!cityIds.has(via) || via === origin || via === destination),
+    ) ||
+    Boolean(hour && !/^([0-9]|1[0-9]|2[0-3])$/.test(hour)) ||
+    Boolean(
+      price &&
+      (!/^\d+$/.test(price) || Number(price) < 100 || Number(price) > 1000000),
+    ) ||
     Object.values(query).some(Array.isArray) ||
     Boolean(origin && !cityIds.has(origin)) ||
     Boolean(destination && !cityIds.has(destination)) ||
@@ -52,6 +63,9 @@ export function parseSearch(
     Boolean(passengers && !/^[1-4]$/.test(passengers)) ||
     Boolean(sort && sort !== "price" && sort !== "departure");
   const input: RideSearchRequest = {
+    ...(via ? { via_city_id: via } : {}),
+    ...(hour ? { after_hour: Number(hour) } : {}),
+    ...(price ? { max_price: Number(price) } : {}),
     origin_city_id: origin && cityIds.has(origin) ? origin : undefined,
     destination_city_id:
       destination && cityIds.has(destination) ? destination : undefined,

@@ -76,3 +76,25 @@ test("fare sorting is numeric and INR formatting retains paise", async () => {
   );
   assert.equal(formatPrice(39950), "₹399.5");
 });
+
+test("advanced filters survive sorting and reject invalid combinations", () => {
+  const { input, invalid } = parseSearch(
+    {
+      origin_city_id: "pune",
+      via_city_id: "delhi",
+      max_price: "39900",
+      after_hour: "0",
+    },
+    today,
+    cityIds,
+  );
+  assert.equal(invalid, false);
+  assert.equal(input.max_price, 39900);
+  assert.match(searchHref({ ...input, sort: "price" }), /after_hour=0/);
+  assert.equal(
+    parseSearch({ origin_city_id: "pune", via_city_id: "pune" }, today, cityIds)
+      .invalid,
+    true,
+  );
+  assert.equal(parseSearch({ after_hour: "24" }, today, cityIds).invalid, true);
+});

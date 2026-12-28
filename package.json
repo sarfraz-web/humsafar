@@ -1,0 +1,7 @@
+{
+  "name": "humsafar",
+  "private": true,
+  "scripts": {
+    "dev": "node infrastructure/dev.mjs"
+  }
+}

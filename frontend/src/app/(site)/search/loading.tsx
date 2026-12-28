@@ -1,3 +1,4 @@
+import { Copy } from "@/components/language";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function SearchLoading() {
@@ -7,7 +8,9 @@ export default function SearchLoading() {
       role="status"
       aria-busy="true"
     >
-      <span className="sr-only">Loading ride results</span>
+      <span className="sr-only">
+        <Copy text={"Loading ride results"} />
+      </span>
       <Skeleton className="h-12 w-68 max-w-full" />
       <Skeleton className="mt-6 h-28 w-full lg:h-20" />
       <div className="mx-auto mt-8 grid max-w-4xl gap-4">

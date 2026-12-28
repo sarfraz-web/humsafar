@@ -1,12 +1,12 @@
-name: chalsaath
+name: humsafar
 
 x-backend-environment: &backend-environment
   APP_ENVIRONMENT: ${APP_ENVIRONMENT:-development}
   ALLOWED_ORIGINS: '${ALLOWED_ORIGINS:-["http://localhost:3000","http://127.0.0.1:3000"]}'
   DATABASE_HOST: postgres
   DATABASE_PORT: "5432"
-  DATABASE_NAME: ${POSTGRES_DB:-chalsaath}
-  DATABASE_USER: ${POSTGRES_USER:-chalsaath}
+  DATABASE_NAME: ${POSTGRES_DB:-humsafar}
+  DATABASE_USER: ${POSTGRES_USER:-humsafar}
   DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
   REDIS_URL: redis://redis:6379/0
 
@@ -15,8 +15,8 @@ services:
     image: postgis/postgis:17-3.7
     platform: linux/amd64
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-chalsaath}
-      POSTGRES_USER: ${POSTGRES_USER:-chalsaath}
+      POSTGRES_DB: ${POSTGRES_DB:-humsafar}
+      POSTGRES_USER: ${POSTGRES_USER:-humsafar}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
       - postgres-data:/var/lib/postgresql/data
@@ -38,7 +38,7 @@ services:
     restart: unless-stopped
 
   migrate:
-    image: chalsaath-api:local
+    image: humsafar-api:local
     build: ./backend
     environment: *backend-environment
     depends_on:
@@ -48,7 +48,7 @@ services:
     restart: "no"
 
   api:
-    image: chalsaath-api:local
+    image: humsafar-api:local
     build: ./backend
     init: true
     environment:
@@ -76,6 +76,9 @@ services:
 
   web:
     build: ./frontend
+    environment:
+      API_ORIGIN: http://api:8000
+      APP_ENVIRONMENT: ${APP_ENVIRONMENT:-development}
     init: true
     ports:
       - "127.0.0.1:${WEB_PORT:-3000}:3000"

@@ -48,7 +48,7 @@ wheels = [
 ]
 
 [[package]]
-name = "chalsaath-api"
+name = "humsafar-api"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

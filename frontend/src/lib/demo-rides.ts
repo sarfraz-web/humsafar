@@ -6,7 +6,7 @@ import {
   todayInIndia,
 } from "./search";
 
-const places = {
+export const places = {
   pune: {
     name: "Pune",
     region: "Maharashtra",

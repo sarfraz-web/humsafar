@@ -18,7 +18,7 @@ def client():
 def test_liveness_without_dependencies(client: TestClient):
     response = client.get("/api/v1/health/live")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "service": "chalsaath-api"}
+    assert response.json() == {"status": "ok", "service": "humsafar-api"}
     assert response.headers["cache-control"] == "no-store"
 
 
@@ -44,7 +44,7 @@ def test_readiness_when_both_services_respond(client: TestClient):
 
 def test_websocket_health_for_allowed_origin(client: TestClient):
     with client.websocket_connect("/ws/health", headers={"Origin": "http://localhost:3000"}) as ws:
-        assert ws.receive_json() == {"status": "ok", "service": "chalsaath-api"}
+        assert ws.receive_json() == {"status": "ok", "service": "humsafar-api"}
         with pytest.raises(WebSocketDisconnect) as closed:
             ws.receive_json()
         assert closed.value.code == 1000
@@ -57,3 +57,17 @@ def test_websocket_rejects_unknown_origin(client: TestClient):
     ):
         pytest.fail("Untrusted origin opened a connection")
     assert closed.value.code == 1008
+
+
+@pytest.mark.parametrize(("postgres", "redis"), [(True, False), (False, True)])
+def test_single_service_outage(client, postgres, redis):
+    deps = Mock(spec=ServiceDependencies)
+    deps.postgres_ready.return_value = postgres
+    deps.redis_ready.return_value = redis
+    client.app.state.dependencies = deps
+    result = client.get("/api/v1/health/ready")
+    assert result.status_code == 503
+    assert result.json()["checks"] == {"postgres": postgres, "redis": redis}
+    assert client.get("/api/v1/health/live").status_code == 200
+    deps.postgres_ready.return_value = deps.redis_ready.return_value = True
+    assert client.get("/api/v1/health/ready").status_code == 200

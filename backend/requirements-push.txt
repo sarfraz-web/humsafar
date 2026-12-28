@@ -1,0 +1,2 @@
+# Optional Web Push signing support
+cryptography>=46.0.5,<51
